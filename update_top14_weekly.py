@@ -20,7 +20,8 @@ MOIS = {
 
 def parse_date(texte_date):
     """Convertit un texte du type 'samedi 05 septembre' en 'YYYY-MM-DD'."""
-
+    print(f"DATE BRUTE = [{texte_date}]")
+    
     if not texte_date:
         return ""
 
