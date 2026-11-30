@@ -20,10 +20,17 @@ MOIS = {
 
 def parse_date(texte_date):
     """Convertit un texte du type 'samedi 05 septembre' en 'YYYY-MM-DD'."""
+
     if not texte_date:
         return ""
 
-    texte_date = texte_date.lower().split("–")[0].strip()
+    texte_date = texte_date.lower().strip()
+
+    for separateur in ["–", "-", "—"]:
+        if separateur in texte_date:
+            texte_date = texte_date.split(separateur)[0].strip()
+            break
+
     morceaux = texte_date.split()
 
     if len(morceaux) < 3:
@@ -35,7 +42,11 @@ def parse_date(texte_date):
     if not mois_num:
         return ""
 
-    annee = "2027" if mois_num in ["01", "02", "03", "04", "05", "06"] else "2026"
+    annee = (
+        "2027"
+        if mois_num in ["01", "02", "03", "04", "05", "06"]
+        else "2026"
+    )
 
     return f"{annee}-{mois_num}-{jour}"
 
