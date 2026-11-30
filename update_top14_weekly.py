@@ -17,7 +17,6 @@ MOIS = {
     "septembre": "09", "octobre": "10", "novembre": "11", "décembre": "12"
 }
 
-
 def parse_date(texte_date):
 
     if not texte_date:
