@@ -213,7 +213,7 @@ journee_actuelle = get_journee_actuelle()
 print(f"Journée actuelle détectée : {journee_actuelle}")
 
 journees_a_traiter = [
-    j for j in [journee_actuelle - 1, journee_actuelle, journee_actuelle + 1, journee_actuelle + 2]
+    j for j in [journee_actuelle, journee_actuelle + 1, journee_actuelle + 2, journee_actuelle + 3]
     if 1 <= j <= NB_JOURNEES
 ]
 
