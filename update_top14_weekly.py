@@ -19,18 +19,19 @@ MOIS = {
 
 
 def parse_date(texte_date):
-    """Convertit un texte du type 'samedi 05 septembre' en 'YYYY-MM-DD'."""
-    print(f"DATE BRUTE = [{texte_date}]")
-    
+
     if not texte_date:
         return ""
 
-    texte_date = texte_date.lower().strip()
+    texte_date = (
+        texte_date
+        .lower()
+        .replace("\xa0", " ")
+        .split("–")[0]
+        .strip()
+    )
 
-    for separateur in ["–", "-", "—"]:
-        if separateur in texte_date:
-            texte_date = texte_date.split(separateur)[0].strip()
-            break
+    print(f"DATE PARSEE = [{texte_date}]")
 
     morceaux = texte_date.split()
 
@@ -38,9 +39,15 @@ def parse_date(texte_date):
         return ""
 
     jour = morceaux[1].zfill(2)
-    mois_num = MOIS.get(morceaux[2])
+
+    mois = morceaux[2].strip()
+
+    print(f"MOIS = [{mois}]")
+
+    mois_num = MOIS.get(mois)
 
     if not mois_num:
+        print(f"MOIS INCONNU : [{mois}]")
         return ""
 
     annee = (
