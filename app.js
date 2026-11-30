@@ -6,8 +6,15 @@ function construireDateISO(match) {
         return null;
     }
 
-    
-    const heure = match.heure || "00:00";
+    let heure = match.heure || "00:00";
+
+    if (
+        heure === "-"
+        ||
+        !/^\d{2}:\d{2}$/.test(heure)
+    ) {
+        heure = "00:00";
+    }
 
     return `${match.date}T${heure}:00`;
 }
@@ -92,6 +99,10 @@ function formaterDate(dateISO) {
 function formaterHeure(dateISO) {
 
     const date = new Date(dateISO);
+
+    if (isNaN(date.getTime())) {
+        return "-";
+    }
 
     return date.toLocaleTimeString(
         "fr-FR",
