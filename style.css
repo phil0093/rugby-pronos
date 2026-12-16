@@ -418,19 +418,26 @@ font-weight: bold;
 
     border-radius: 12px;
 
-    max-height: 90vh;
+    max-height: calc(100vh - 40px);
+    
+    overflow-y: auto;
 
+    box-sizing: border-box;
 }
 
 
 .popupHeader {
-
     display: flex;
-
     justify-content: space-between;
-
     align-items: center;
 
+    position: sticky;
+    top: 0;
+
+    background: white;
+    z-index: 10;
+
+    padding: 10px 0;
 }
 
 #fermerPopupTendance {
