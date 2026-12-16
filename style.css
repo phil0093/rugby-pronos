@@ -67,8 +67,11 @@ font-weight: bold;
     margin-left: 10px;
 }
 
-#auth{
-    margin-bottom:20px;
+#auth {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 10px;
 }
 
 #loginBtn{
@@ -86,13 +89,12 @@ font-weight: bold;
 
 }
 
-#currentUser{
-
-    margin-top:10px;
-
-    font-weight:bold;
-
+#currentUser {
+    margin: 0;
+    font-weight: bold;
+    font-size: 16px;
 }
+
 #journeeSelector{
 
     display:flex;
