@@ -122,6 +122,11 @@ function afficherClassement() {
         document.getElementById(
             "filtreClassement"
         )?.value || "tout";
+
+    const dateDebut =
+        document.getElementById(
+            "dateDebutClassement"
+        )?.value || "2026-08-01";
     
     (window.pronosTousLesJoueurs || []).forEach(prono => {
 
@@ -137,6 +142,13 @@ function afficherClassement() {
         if (
             filtre !== "tout" &&
             match.competition !== filtre
+        ) {
+            return;
+        }
+
+        if (
+            !match.date ||
+            match.date < dateDebut
         ) {
             return;
         }
@@ -1192,6 +1204,14 @@ afficherClassement();
 
 document
     .getElementById("filtreClassement")
+    .addEventListener("change", () => {
+
+        afficherClassement();
+
+    });
+
+document
+    .getElementById("dateDebutClassement")
     .addEventListener("change", () => {
 
         afficherClassement();
