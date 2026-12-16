@@ -118,6 +118,11 @@ function afficherClassement() {
 
     const classement = {};
 
+    const filtre =
+        document.getElementById(
+            "filtreClassement"
+        )?.value || "tout";
+    
     (window.pronosTousLesJoueurs || []).forEach(prono => {
 
         const match = Object
@@ -129,6 +134,13 @@ function afficherClassement() {
             return;
         }
 
+        if (
+            filtre !== "tout" &&
+            match.competition !== filtre
+        ) {
+            return;
+        }
+        
         if (
             match.statut !== "encours" &&
             match.statut !== "termine"
@@ -1177,6 +1189,14 @@ afficherMatchs(
     journeeCourante
 );
 afficherClassement();
+
+document
+    .getElementById("filtreClassement")
+    .addEventListener("change", () => {
+
+        afficherClassement();
+
+    });
 
 window.enregistrerProno = enregistrerProno;
 window.ouvrirTendance = ouvrirTendance;
