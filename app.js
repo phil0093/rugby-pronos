@@ -19,7 +19,8 @@ function construireDateISO(match) {
     return `${match.date}T${heure}:00`;
 }
 
-const tabs = document.querySelectorAll(".tab");
+const selectChampionnat =
+    document.getElementById("selectChampionnat");
 const matchesDiv = document.getElementById("matches");
 
 let competitionCourante = "top14";
@@ -917,32 +918,25 @@ document
         }
     );
 
-tabs.forEach(tab => {
+selectChampionnat.addEventListener(
+    "change",
+    () => {
 
-    tab.addEventListener("click", () => {
+        competitionCourante =
+            selectChampionnat.value;
 
-    tabs.forEach(t => {
-        t.classList.remove("active");
-    });
+        journeeCourante =
+            trouverJourneeCourante(
+                competitionCourante
+            );
 
-    tab.classList.add("active");
-
-    competitionCourante =
-        tab.dataset.tab;
-    
-    journeeCourante =
-        trouverJourneeCourante(
-            competitionCourante
+        afficherMatchs(
+            competitionCourante,
+            journeeCourante
         );
-    
-    afficherMatchs(
-        competitionCourante,
-        journeeCourante
-    );
 
-});
-
-});
+    }
+);
 
 async function enregistrerProno(matchId) {
 
