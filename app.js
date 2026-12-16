@@ -252,8 +252,8 @@ function afficherClassement() {
                                     <img
                                         src="photos/${stats.uid}.jpg"
                                         class="photoJoueur"
-                                        alt="${stats.joueur}"
-                                        onerror="this.onerror=null; this.src='photos/default.png'">
+                                        alt=""
+                                        onerror="this.style.display='none'">
                             
                                     <span>
                                         ${stats.joueur}
