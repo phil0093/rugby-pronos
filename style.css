@@ -582,8 +582,8 @@ font-weight: bold;
 .enteteClassement {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 20px;
+    justify-content: flex-start;
+    gap: 15px;
     margin-bottom: 15px;
 }
 
