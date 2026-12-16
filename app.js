@@ -173,6 +173,7 @@ function afficherClassement() {
 
         if (!classement[uid]) {
             classement[uid] = {
+                uid: uid,
                 joueur: prono.joueur,
                 paris: 0,
                 scoreExact: 0,
@@ -245,7 +246,21 @@ function afficherClassement() {
 
                     return `
                         <tr>
-                            <td>${stats.joueur}</td>
+                            <td>
+                                <div class="joueurClassement">
+                            
+                                    <img
+                                        src="photos/${stats.uid}.jpg"
+                                        class="photoJoueur"
+                                        alt="${stats.joueur}"
+                                        onerror="this.onerror=null; this.src='photos/default.png'">
+                            
+                                    <span>
+                                        ${stats.joueur}
+                                    </span>
+                            
+                                </div>
+                            </td>
                             <td>${stats.paris}</td>
                             <td>${stats.scoreExact}</td>
                             <td>${stats.scoreJuste}</td>
