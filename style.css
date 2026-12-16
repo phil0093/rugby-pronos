@@ -650,3 +650,17 @@ font-weight: bold;
     }
 
 }
+.joueurClassement {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.photoJoueur {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #00854a;
+    flex-shrink: 0;
+}
