@@ -58,34 +58,41 @@
 
 </section>
 
-<div class="tabs">
+<div class="barreChampionnat">
 
-    <button
-        class="tab active"
-        data-tab="top14">
+    <select id="selectChampionnat">
 
-        TOP 14
+        <option value="top14" selected>
+            TOP 14
+        </option>
 
-    </button>
+        <option value="prod2">
+            PRO D2
+        </option>
 
-    <button
-        class="tab"
-        data-tab="prod2">
+    </select>
 
-        PRO D2
+    <div class="actionsChampionnat">
 
-    </button>
+        <button
+            id="exportCsvBtn"
+            class="btnExport"
+            title="Exporter les pronostics en CSV"
+            aria-label="Exporter les pronostics en CSV">
+            📊
+        </button>
 
-    <button id="exportCsvBtn" class="btnExport">
-        📊 Export CSV
-    </button>
+        <button
+            id="mailBtn"
+            class="btnMail"
+            title="Envoyer les pronostics"
+            aria-label="Préparer un e-mail avec les pronostics">
+            📧
+        </button>
 
-    <button id="mailBtn" class="btnMail">
-        📧 Envoyer
-    </button>
+    </div>
 
 </div>
-
 <div id="journeeSelector">
 
     <button id="journeePrecedente">
