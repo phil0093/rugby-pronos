@@ -282,6 +282,31 @@ function afficherClassement() {
     `;
 }
 
+function obtenirNomJournee(competition, journee) {
+
+    const nbJournees =
+        competition === "top14"
+            ? 26
+            : competition === "prod2"
+            ? 30
+            : 5;
+
+    if (journee <= nbJournees) {
+        return "Journée " + journee;
+    }
+
+    const phasesFinales = [
+        "Barrages",
+        "Access Match",
+        "Demi-Finale",
+        "Finale"
+    ];
+
+    return phasesFinales[
+        journee - nbJournees - 1
+    ] || "Journée inconnue";
+}
+
 function trouverJourneeCourante(competition) {
 
     const matchs =
@@ -320,8 +345,11 @@ function afficherMatchs(competition, journee) {
 
     document.getElementById(
         "journeeTitre"
-        ).textContent =
-    "Journée " + journee;
+    ).textContent =
+        obtenirNomJournee(
+            competition,
+            journee
+        );
 
     matchesDiv.innerHTML = "";
 
@@ -338,14 +366,49 @@ function afficherMatchs(competition, journee) {
 
     if (matchsJournee.length === 0) {
 
-        matchesDiv.innerHTML = `
-            <p class="aucunMatch">
-                Aucun match disponible pour cette journée.
-            </p>
-        `;
+        const nbJournees =
+            competition === "top14"
+                ? 26
+                : competition === "prod2"
+                ? 30
+                : 5;
+    
+        if (journee > nbJournees) {
+    
+            matchesDiv.innerHTML = `
+                <div class="match phaseFinaleAttente">
+    
+                    <div class="phaseFinaleIcone">
+                        🏆
+                    </div>
+    
+                    <h3>
+                        ${obtenirNomJournee(
+                            competition,
+                            journee
+                        )}
+                    </h3>
+    
+                    <p>
+                        Rencontres à déterminer
+                    </p>
+    
+                </div>
+            `;
+    
+        } else {
+    
+            matchesDiv.innerHTML = `
+                <p>
+                    Aucun match disponible.
+                </p>
+            `;
+    
+        }
     
         return;
     }
+
     
     matchsJournee.forEach(match => {
         let scoreDom = "";
@@ -1193,11 +1256,11 @@ document
 .addEventListener("click", () => {
 
     const derniereJournee =
-        competitionCourante === "6nations"
-            ? 5
-            : competitionCourante === "top14"
-            ? 26
-            : 30;
+        competitionCourante === "top14"
+            ? 30
+            : competitionCourante === "prod2"
+            ? 34
+            : 5;
 
     if (journeeCourante >= derniereJournee) {
         return;
