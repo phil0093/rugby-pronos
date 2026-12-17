@@ -10,6 +10,26 @@ from bs4 import BeautifulSoup
 BASE_URL = "https://top14.lnr.fr/calendrier-et-resultats"
 SAISON = "2026-2027"
 NB_JOURNEES = 26
+PHASES_FINALES = {
+    27: {
+        "nom": "Barrages",
+        "url": "barrage"
+    },
+    28: {
+        "nom": "Access Match",
+        "url": "access-top-14"
+    },
+    29: {
+        "nom": "Demi-Finale",
+        "url": "demi-finale"
+    },
+    30: {
+        "nom": "Finale",
+        "url": "finale"
+    }
+}
+
+DERNIERE_JOURNEE = 30
 
 MOIS = {
     "janvier": "01", "février": "02", "mars": "03", "avril": "04",
@@ -75,19 +95,48 @@ def get_journee_actuelle():
     if titre_bloc is None:
         raise ValueError("Impossible de trouver le titre de la journée en cours.")
 
-    texte = titre_bloc.get_text(strip=True)  # ex: "Journée 1"
-    chiffres = "".join(filter(str.isdigit, texte))
+    texte = titre_bloc.get_text(strip=True)
 
-    if not chiffres:
-        raise ValueError(f"Impossible d'extraire un numéro de journée depuis : '{texte}'")
-
-    return int(chiffres)
+    chiffres = "".join(
+        filter(str.isdigit, texte)
+    )
+    
+    if chiffres:
+        return int(chiffres)
+    
+    for numero, phase in PHASES_FINALES.items():
+    
+        if texte.lower() == phase["nom"].lower():
+    
+            return numero
+    
+    raise ValueError(
+        f"Journée ou phase finale inconnue : {texte}"
+    )
 
 
 def scrape_journee(journee):
     """Scrape une journée donnée et renvoie la liste des matchs trouvés."""
 
-    url = f"{BASE_URL}/{SAISON}/j{journee}"
+    if journee <= NB_JOURNEES:
+
+        suffixe = f"j{journee}"
+    
+    else:
+    
+        phase = PHASES_FINALES.get(journee)
+    
+        if not phase or not phase["url"]:
+    
+            print(
+                f"J{journee} : URL de phase finale non définie"
+            )
+    
+            return []
+    
+        suffixe = phase["url"]
+    
+    url = f"{BASE_URL}/{SAISON}/{suffixe}"
 
     response = requests.get(
         url,
@@ -126,23 +175,33 @@ def scrape_journee(journee):
         statut = "avenir"
 
         if score:
-            statut = "termine"
-            texte_score = score.get_text(strip=True)
 
+            texte_score = score.get_text(strip=True)
+        
             if " - " in texte_score:
+        
                 score_dom, score_ext = texte_score.split(" - ")
+        
                 score_dom = int(score_dom)
                 score_ext = int(score_ext)
+        
+                statut = "termine"
 
         lien = match.select_one('a[href*="feuille-de-match"]')
         url_match = lien["href"] if lien else ""
         id_lnr = ""
 
-        if "/j" in url_match:
+        if "/feuille-de-match/" in url_match:
             morceau = url_match.split("/")[-1]
             id_lnr = morceau.split("-")[0]
-
+            
         if len(equipes) < 2:
+            continue
+    
+        if not id_lnr.isdigit():
+            print(
+                f"Match ignoré : identifiant invalide ({url_match})"
+            )
             continue
 
         matchs_journee.append({
@@ -229,8 +288,12 @@ journee_actuelle = get_journee_actuelle()
 print(f"Journée actuelle détectée : {journee_actuelle}")
 
 journees_a_traiter = [
-    j for j in [journee_actuelle, journee_actuelle + 1, journee_actuelle + 2, journee_actuelle + 3]
-    if 1 <= j <= NB_JOURNEES
+    j
+    for j in range(
+        journee_actuelle,
+        journee_actuelle + 4
+    )
+    if 1 <= j <= DERNIERE_JOURNEE
 ]
 
 print(f"Journées à mettre à jour : {journees_a_traiter}")
@@ -242,7 +305,40 @@ for j in journees_a_traiter:
 print(f"{len(all_matchs)} matchs au total")
 
 for match in all_matchs:
-    db.collection("matchs").document(match["id_lnr"]).set(match)
+
+    reference = db.collection("matchs").document(
+        match["id_lnr"]
+    )
+
+    ancien = reference.get()
+
+    if ancien.exists:
+
+        donnees = ancien.to_dict() or {}
+
+        # Ne pas effacer les scores existants
+        # lorsque le calendrier n'en fournit pas.
+
+        if (
+            match["scoreDom"] is None
+            or match["scoreExt"] is None
+        ):
+
+            match.pop("scoreDom", None)
+            match.pop("scoreExt", None)
+
+            # Préserver le statut LIVE ou terminé.
+            if donnees.get("statut") in [
+                "encours",
+                "termine"
+            ]:
+                match.pop("statut", None)
+
+        # Ne jamais rétrograder un match terminé.
+        elif donnees.get("statut") == "termine":
+            match["statut"] = "termine"
+
+    reference.set(match, merge=True)
 
 db.collection("classements") \
   .document("top14") \
