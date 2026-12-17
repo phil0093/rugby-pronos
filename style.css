@@ -674,3 +674,25 @@ h1 {
     object-fit: contain;
     box-sizing: border-box;
 }
+.phaseFinaleAttente {
+    text-align: center;
+    padding: 30px 20px;
+    background: #ffffff;
+    border: 2px dashed #d4af37;
+}
+
+.phaseFinaleIcone {
+    font-size: 40px;
+    margin-bottom: 10px;
+}
+
+.phaseFinaleAttente h3 {
+    font-size: 26px;
+    margin: 10px 0;
+    color: #857a00;
+}
+
+.phaseFinaleAttente p {
+    font-size: 18px;
+    color: #777777;
+}
