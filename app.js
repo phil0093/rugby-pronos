@@ -295,12 +295,20 @@ function obtenirNomJournee(competition, journee) {
         return "Journée " + journee;
     }
 
-    const phasesFinales = [
-        "Barrages",
-        "Access Match",
-        "Demi-Finale",
-        "Finale"
-    ];
+    const phasesFinales =
+        competition === "prod2"
+            ? [
+                "Barrages",
+                "Demi-Finale",
+                "Access Match",
+                "Finale"
+            ]
+            : [
+                "Barrages",
+                "Access Match",
+                "Demi-Finale",
+                "Finale"
+            ];
 
     return phasesFinales[
         journee - nbJournees - 1
