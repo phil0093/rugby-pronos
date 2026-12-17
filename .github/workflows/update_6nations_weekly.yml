@@ -1,0 +1,43 @@
+name: Update 6 Nations Weekly
+
+on:
+  schedule:
+    # Du 5 au 28 février 2027
+    - cron: "0 1 5-28 2 *"
+
+    # Du 1er au 15 mars 2027
+    - cron: "0 1 1-15 3 *"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  update-6nations:
+    # Limite l'exécution automatique à l'année 2027
+    if: |
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'schedule' && github.run_started_at >= '2027-02-05T00:00:00Z' && github.run_started_at < '2027-03-16T00:00:00Z')
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install firebase-admin requests beautifulsoup4 playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Update 6 Nations matches
+        env:
+          FIREBASE_CREDENTIALS: ${{ secrets.FIREBASE_CREDENTIALS }}
+        run: python update_6nations_weekly.py
