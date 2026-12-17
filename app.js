@@ -1192,6 +1192,17 @@ document
 .getElementById("journeeSuivante")
 .addEventListener("click", () => {
 
+    const derniereJournee =
+        competitionCourante === "6nations"
+            ? 5
+            : competitionCourante === "top14"
+            ? 26
+            : 30;
+
+    if (journeeCourante >= derniereJournee) {
+        return;
+    }
+
     journeeCourante++;
 
     afficherMatchs(
