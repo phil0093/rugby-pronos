@@ -661,3 +661,16 @@ h1 {
         font-size: 20px;
     }
 }
+.match6Nations .logoEquipe {
+    background-color: #111111;
+
+    padding: 6px;
+
+    border-radius: 8px;
+
+    width: 45px;
+    height: 45px;
+
+    object-fit: contain;
+    box-sizing: border-box;
+}
