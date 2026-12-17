@@ -525,16 +525,35 @@ def main():
             anciennes_donnees = (
                 ancien_document.to_dict() or {}
             )
-
-            # Protection contre une régression
-            # du statut terminé vers un état antérieur.
-
+        
+            # Conserver l'heure connue si elle n'est
+            # plus disponible sur le site.
+        
+            if (
+                "heure" not in match
+                and anciennes_donnees.get("heure")
+            ):
+                match["heure"] = anciennes_donnees["heure"]
+        
+            # Ne jamais revenir en arrière lorsqu'un
+            # match est déjà terminé.
+        
             if (
                 anciennes_donnees.get("statut") == "termine"
                 and match["statut"] != "termine"
             ):
-
+        
                 match["statut"] = "termine"
+        
+                # Conserver également le score final.
+        
+                if (
+                    anciennes_donnees.get("scoreDom") is not None
+                    and anciennes_donnees.get("scoreExt") is not None
+                ):
+        
+                    match["scoreDom"] = anciennes_donnees["scoreDom"]
+                    match["scoreExt"] = anciennes_donnees["scoreExt"]
 
         # Lors d'une création, fournir les valeurs
         # attendues par app.js.
