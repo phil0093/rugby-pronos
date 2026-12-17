@@ -439,7 +439,7 @@ function afficherMatchs(competition, journee) {
         
         matchesDiv.innerHTML += `
         
-         <div class="match ${classeResultat}">
+         <div class="match ${classeResultat} ${competition === "6nations" ? "match6Nations" : ""}">
     
             <div class="grilleMatch">
 
