@@ -35,17 +35,16 @@ const auth = getAuth(app);
 
 window.db = db;
 window.auth = auth;
-
-// Rempli et mis à jour automatiquement par les listeners Firestore ci-dessous.
 window.matchesParCompetition = {
     top14: [],
-    prod2: []
+    prod2: [],
+    "6nations": []
 };
-
 window.pronosTousLesJoueurs = [];
 window.classements = {
     top14: {},
-    prod2: {}
+    prod2: {},
+    "6nations": {}
 };
 
 function rafraichirAffichage() {
@@ -66,12 +65,19 @@ onSnapshot(
             }));
 
         window.matchesParCompetition = {
+
             top14: tousLesMatchs.filter(
                 m => m.competition === "top14"
             ),
+        
             prod2: tousLesMatchs.filter(
                 m => m.competition === "prod2"
+            ),
+        
+            "6nations": tousLesMatchs.filter(
+                m => m.competition === "6nations"
             )
+        
         };
 
         console.log(
