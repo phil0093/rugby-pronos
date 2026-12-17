@@ -140,13 +140,20 @@ function afficherClassement() {
             return;
         }
 
-        if (
-            filtre !== "tout" &&
+        if (filtre === "tout") {
+            if (
+                match.competition !== "top14" &&
+                match.competition !== "prod2"
+            ) {
+                return;
+            }
+        
+        } else if (
             match.competition !== filtre
         ) {
             return;
         }
-
+        
         if (
             !match.date ||
             match.date < dateDebut
@@ -329,6 +336,17 @@ function afficherMatchs(competition, journee) {
                 - new Date(construireDateISO(b))
             );
 
+    if (matchsJournee.length === 0) {
+
+        matchesDiv.innerHTML = `
+            <p class="aucunMatch">
+                Aucun match disponible pour cette journée.
+            </p>
+        `;
+    
+        return;
+    }
+    
     matchsJournee.forEach(match => {
         let scoreDom = "";
         let scoreExt = "";
