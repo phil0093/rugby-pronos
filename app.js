@@ -636,6 +636,59 @@ function ouvrirTendance(matchId) {
         return;
     }
 
+    const derniereConfrontation = Object
+        .values(window.matchesParCompetition)
+        .flat()
+        .filter(m =>
+    
+            m.competition === match.competition
+    
+            &&
+    
+            m.saison === match.saison
+    
+            &&
+    
+            m.statut === "termine"
+    
+            &&
+    
+            String(m.id) !== String(match.id)
+    
+            &&
+    
+            (
+                (
+                    m.domicile === match.domicile
+                    &&
+                    m.exterieur === match.exterieur
+                )
+                ||
+                (
+                    m.domicile === match.exterieur
+                    &&
+                    m.exterieur === match.domicile
+                )
+            )
+    
+            &&
+    
+            m.date < match.date
+    
+            &&
+    
+            m.scoreDom != null
+    
+            &&
+    
+            m.scoreExt != null
+    
+        )
+        .sort((a, b) =>
+            new Date(construireDateISO(b))
+            -
+            new Date(construireDateISO(a))
+        )[0] || null;
     
     const matchsDomicile = Object
         .values(window.matchesParCompetition)
@@ -643,6 +696,18 @@ function ouvrirTendance(matchId) {
         .filter(m =>
 
             m.statut === "termine"
+
+            &&
+
+            m.competition === match.competition
+            
+            &&
+            
+            m.saison === match.saison
+            
+            &&
+            
+            m.date < match.date
 
             &&
 
@@ -674,6 +739,18 @@ function ouvrirTendance(matchId) {
 
             &&
 
+            m.competition === match.competition
+            
+            &&
+            
+            m.saison === match.saison
+            
+            &&
+            
+            m.date < match.date
+
+            &&
+            
             (
                 m.domicile === match.exterieur
                 ||
@@ -953,6 +1030,98 @@ function ouvrirTendance(matchId) {
             `;
         });
 
+        if (derniereConfrontation) {
+
+            const m = derniereConfrontation;
+        
+            const domicile =
+                m.domicile === equipe;
+        
+            const lieu =
+                domicile ? "🏠" : "✈️";
+        
+            const adversaire =
+                domicile
+                    ? m.exterieur
+                    : m.domicile;
+        
+            const logoAdversaire =
+                domicile
+                    ? m.logoExt
+                    : m.logoDom;
+        
+            const scoreEquipe =
+                domicile
+                    ? m.scoreDom
+                    : m.scoreExt;
+        
+            const scoreAdverse =
+                domicile
+                    ? m.scoreExt
+                    : m.scoreDom;
+        
+            const resultat =
+                scoreEquipe > scoreAdverse
+                    ? "V"
+                    : scoreEquipe < scoreAdverse
+                    ? "D"
+                    : "N";
+        
+            const classe =
+                resultat === "V"
+                    ? "resultatV"
+                    : resultat === "D"
+                    ? "resultatD"
+                    : "resultatN";
+        
+            html += `
+        
+                <tr class="titreConfrontation">
+                    <td colspan="5">
+                        ⚔️ Dernière confrontation directe
+                    </td>
+                </tr>
+        
+                <tr class="ligneConfrontation">
+        
+                    <td>
+                        ${formaterDate(
+                            construireDateISO(m)
+                        )}
+                    </td>
+        
+                    <td>${lieu}</td>
+        
+                    <td>
+        
+                        <img
+                            src="${logoAdversaire}"
+                            class="logoPetit"
+                            alt="">
+        
+                        ${adversaire}
+        
+                    </td>
+        
+                    <td>
+        
+                        ${
+                            domicile
+                                ? `<strong>${scoreEquipe}</strong> - ${scoreAdverse}`
+                                : `${scoreAdverse} - <strong>${scoreEquipe}</strong>`
+                        }
+        
+                    </td>
+        
+                    <td class="${classe}">
+                        ${resultat}
+                    </td>
+        
+                </tr>
+        
+            `;
+        }
+        
         html += `
 
                 </tbody>
