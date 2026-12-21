@@ -510,10 +510,49 @@ def main():
                 '.event__match[data-sport="rugby-union"]',
                 timeout=30000
             )
-
-            # Laisse le temps à la liste de finir de s'afficher.
-            page.wait_for_timeout(3000)
-
+            
+            # Attendre que les scores soient chargés
+            try:
+            
+                page.wait_for_selector(
+                    '.event__match[data-sport="rugby-union"] '
+                    '[data-testid="wcl-tableScore"]',
+                    timeout=30000
+                )
+            
+                print(
+                    "Scores détectés :",
+                    page.locator(
+                        '.event__match[data-sport="rugby-union"] '
+                        '[data-testid="wcl-tableScore"]'
+                    ).count()
+                )
+            
+            except Exception:
+            
+                print(
+                    "ATTENTION : aucun score détecté "
+                    "après 30 secondes"
+                )
+            
+            # Diagnostic sur les matchs
+            
+            print(
+                "Matchs détectés :",
+                page.locator(
+                    '.event__match[data-sport="rugby-union"]'
+                ).count()
+            )
+            
+            print(
+                "Scores détectés :",
+                page.locator(
+                    '.event__match[data-sport="rugby-union"] '
+                    '[data-testid="wcl-tableScore"]'
+                ).count()
+            )
+            
+            # Extraction après chargement
             tous_matchs = extraire_matchs(
                 page
             )
