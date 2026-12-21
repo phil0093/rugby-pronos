@@ -554,45 +554,44 @@ def main():
 
             print("\n=== DIAGNOSTIC MATCHS TERMINÉS ===")
 
-                matchs_termines = page.locator(
-                    '.event__match[data-sport="rugby-union"]:not(.event__match--scheduled):not(.event__match--live)'
-                )
-                
+            matchs_termines = page.locator(
+                '.event__match[data-sport="rugby-union"]:not(.event__match--scheduled):not(.event__match--live)'
+            )
+
+            print(
+                "Matchs potentiellement terminés :",
+                matchs_termines.count()
+            )
+
+            print(
+                "Scores dans ces matchs :",
+                matchs_termines.locator(
+                    '[data-testid="wcl-tableScore"]'
+                ).count()
+            )
+
+            for i in range(min(matchs_termines.count(), 20)):
+
+                m = matchs_termines.nth(i)
+
                 print(
-                    "Matchs potentiellement terminés :",
-                    matchs_termines.count()
+                    "MATCH :",
+                    m.locator(
+                        ".event__homeParticipant"
+                    ).inner_text(),
+                    "-",
+                    m.locator(
+                        ".event__awayParticipant"
+                    ).inner_text()
                 )
-                
+
                 print(
-                    "Scores dans ces matchs :",
-                    matchs_termines.locator(
+                    "SCORES :",
+                    m.locator(
                         '[data-testid="wcl-tableScore"]'
-                    ).count()
+                    ).all_text_contents()
                 )
-                
-                for i in range(min(matchs_termines.count(), 20)):
-                
-                    m = matchs_termines.nth(i)
-                
-                    print(
-                        "MATCH :",
-                        m.locator(
-                            ".event__homeParticipant"
-                        ).inner_text(),
-                        "-",
-                        m.locator(
-                            ".event__awayParticipant"
-                        ).inner_text()
-                    )
-                
-                    print(
-                        "SCORES :",
-                        m.locator(
-                            '[data-testid="wcl-tableScore"]'
-                        ).all_text_contents()
-                    )
-    
-            # Extraction après chargement
+
             tous_matchs = extraire_matchs(
                 page
             )
