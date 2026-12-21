@@ -1122,17 +1122,17 @@ function ouvrirTendance(matchId) {
                                         ${m.domicile}
                                     </span>
     
-                                    <strong>vs</strong>
-    
-                                    <img
-                                        src="${m.logoExt}"
-                                        class="logoPetit"
-                                        alt="">
+                                    <strong>-</strong>
     
                                     <span>
                                         ${m.exterieur}
                                     </span>
-    
+
+                                    <img
+                                        src="${m.logoExt}"
+                                        class="logoPetit"
+                                        alt="">
+                                        
                                 </div>
     
                             </td>
