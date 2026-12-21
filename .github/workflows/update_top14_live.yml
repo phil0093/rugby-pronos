@@ -29,6 +29,16 @@ jobs:
       - name: Install Playwright browsers
         run: playwright install --with-deps
 
-      - run: python test_top14_flashscore.py
+      - name: Test Flashscore TOP14
+        run: python test_top14_flashscore.py
         env:
           FIREBASE_CREDENTIALS: ${{ secrets.FIREBASE_CREDENTIALS }}
+
+      - name: Upload diagnostic Flashscore
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: diagnostic-flashscore
+          path: debug_flashscore/
+          if-no-files-found: warn
+          retention-days: 7
