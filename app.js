@@ -728,7 +728,7 @@ function ouvrirTendance(matchId) {
                 -
                 new Date(construireDateISO(a))
         )
-        .slice(0, 5);
+        .slice(0, 8);
 
     const matchsExterieur = Object
         .values(window.matchesParCompetition)
@@ -768,7 +768,7 @@ function ouvrirTendance(matchId) {
                 -
                 new Date(construireDateISO(a))
         )
-        .slice(0, 5);
+        .slice(0, 8);
 
     function genererTableau(matchs, equipe) {
 
