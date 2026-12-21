@@ -156,120 +156,12 @@ def convertir_date_flashscore(texte):
 
     except ValueError:
         return None
-
-
-# ==================================================
-# DATE ACTUELLEMENT AFFICHEE
-# ==================================================
-
-def lire_date_page(page):
-
-    bouton = page.locator(
-        '[data-testid="wcl-dayPickerButton"]'
-    )
-
-    if bouton.count() == 0:
-        return None
-
-    texte = bouton.first.get_attribute(
-        "aria-label"
-    )
-
-    return convertir_date_flashscore(
-        texte or ""
-    )
-
-
-# ==================================================
-# NAVIGATION DANS LE CALENDRIER
-# ==================================================
-
-def selectionner_date(page, date_voulue):
-
-    date_actuelle = lire_date_page(page)
-
-    print(
-        f"Date Flashscore actuelle : {date_actuelle}"
-    )
-
-    if date_actuelle == date_voulue:
-        return True
-
-    bouton = page.locator(
-        '[data-testid="wcl-dayPickerButton"]'
-    )
-
-    bouton.click()
-
-    # Le calendrier peut changer de structure.
-    # On cherche uniquement une date explicite.
-    # Aucun clic approximatif n'est autorisé.
-
-    cible = datetime.strptime(
-        date_voulue,
-        "%Y-%m-%d"
-    )
-
-    jour = cible.day
-
-    # Recherche d'un élément portant
-    # une date complète dans ses attributs.
-
-    candidats = page.locator(
-        f'[data-date="{date_voulue}"], '
-        f'[data-day="{date_voulue}"], '
-        f'[aria-label*="{jour} décembre {cible.year}"]'
-    )
-
-    if candidats.count() == 0:
-
-        print(
-            f"Date {date_voulue} introuvable "
-            "dans le calendrier Flashscore"
-        )
-
-        page.keyboard.press("Escape")
-
-        return False
-
-    candidats.first.click()
-
-    try:
-
-        page.wait_for_function(
-            """dateAttendue => {
-
-                const bouton = document.querySelector(
-                    '[data-testid="wcl-dayPickerButton"]'
-                );
-
-                const texte =
-                    bouton?.getAttribute("aria-label") || "";
-
-                return texte.includes(dateAttendue);
-
-            }""",
-            arg=f"{jour} décembre {cible.year}",
-            timeout=10000
-        )
-
-    except PlaywrightTimeout:
-        pass
-
-    date_obtenue = lire_date_page(page)
-
-    print(
-        f"Date après sélection : {date_obtenue}"
-    )
-
-    return date_obtenue == date_voulue
-
-
+        
 # ==================================================
 # EXTRACTION DES MATCHS
 # ==================================================
 
-def extraire_matchs(page, date_match):
+def extraire_matchs(page, dates_autorisees):
 
     matchs = page.evaluate(
         """() => {
@@ -296,6 +188,10 @@ def extraire_matchs(page, date_match):
                     '[data-testid="wcl-tableScore"][data-side="away"]'
                 )?.textContent.trim();
 
+                const date = m.querySelector(
+                    ".event__stageTime--date"
+                )?.textContent.trim();
+
                 const live = m.classList.contains(
                     "event__match--live"
                 );
@@ -310,6 +206,7 @@ def extraire_matchs(page, date_match):
                     exterieur,
                     scoreDom,
                     scoreExt,
+                    date,
                     live,
                     scheduled
                 };
@@ -334,10 +231,40 @@ def extraire_matchs(page, date_match):
             match["exterieur"]
         )
 
-        # Exclure toutes les équipes
-        # qui ne sont pas dans le TOP 14.
-
         if not domicile or not exterieur:
+            continue
+
+        # Format Flashscore : 20.12.
+        date_brute = match.get(
+            "date",
+            ""
+        )
+
+        recherche_date = re.fullmatch(
+            r"(\d{1,2})\.(\d{1,2})\.?",
+            date_brute.strip()
+        )
+
+        if not recherche_date:
+            continue
+
+        jour = int(recherche_date.group(1))
+        mois = int(recherche_date.group(2))
+
+        try:
+
+            date_match = date(
+                2026,
+                mois,
+                jour
+            ).isoformat()
+
+        except ValueError:
+            continue
+
+        # On ne conserve que les dates du test.
+
+        if date_match not in dates_autorisees:
             continue
 
         try:
@@ -350,7 +277,7 @@ def extraire_matchs(page, date_match):
                 match["scoreExt"]
             )
 
-        except (ValueError, TypeError):
+        except (TypeError, ValueError):
 
             score_dom = None
             score_ext = None
@@ -526,77 +453,41 @@ def main():
     tous_matchs = []
 
     with sync_playwright() as p:
-
+    
         browser = p.chromium.launch(
             headless=True
         )
-
+    
         try:
-
+    
             page = browser.new_page(
                 locale="fr-FR",
                 timezone_id="Europe/Paris"
             )
-
+    
             page.goto(
                 BASE_URL,
                 wait_until="domcontentloaded",
                 timeout=60000
             )
-
+    
             page.wait_for_selector(
-                '[data-testid="wcl-dayPickerButton"]',
+                '.event__match[data-sport="rugby-union"]',
                 timeout=30000
             )
-
-            for date_test in DATES_TEST:
-
-                print(
-                    f"\n--- DATE : {date_test} ---"
-                )
-
-                if not selectionner_date(
-                    page,
-                    date_test
-                ):
-
-                    print(
-                        "Date non sélectionnée : "
-                        "aucune extraction pour cette date"
-                    )
-
-                    continue
-
-                page.wait_for_timeout(
-                    2000
-                )
-
-                # Vérification finale de la date
-                # avant toute lecture.
-
-                if lire_date_page(page) != date_test:
-
-                    print(
-                        "Date incorrecte : extraction annulée"
-                    )
-
-                    continue
-
-                matchs = extraire_matchs(
-                    page,
-                    date_test
-                )
-
-                print(
-                    f"{len(matchs)} matchs TOP 14 détectés"
-                )
-
-                tous_matchs.extend(
-                    matchs
-                )
-
+    
+            tous_matchs = extraire_matchs(
+                page,
+                DATES_TEST
+            )
+    
+            print(
+                f"{len(tous_matchs)} matchs TOP 14 "
+                "récupérés pour les dates du test"
+            )
+    
         finally:
-
+    
             browser.close()
 
     resultats = associer_matchs(
