@@ -188,9 +188,17 @@ def extraire_matchs(page, dates_autorisees):
                     '[data-testid="wcl-tableScore"][data-side="away"]'
                 )?.textContent.trim();
 
-                const date = m.querySelector(
-                    ".event__stageTime--date"
-                )?.textContent.trim();
+                const elementDate = m.querySelector(
+                    '[data-testid="wcl-stageTime"]'
+                );
+                
+                const date = elementDate
+                    ? elementDate.textContent.trim()
+                    : "";
+                
+                const htmlDate = elementDate
+                    ? elementDate.outerHTML
+                    : "";
 
                 const live = m.classList.contains(
                     "event__match--live"
@@ -207,6 +215,7 @@ def extraire_matchs(page, dates_autorisees):
                     scoreDom,
                     scoreExt,
                     date,
+                    htmlDate,
                     live,
                     scheduled
                 };
@@ -239,6 +248,17 @@ def extraire_matchs(page, dates_autorisees):
             match.get("date") or ""
         ).strip()
 
+        print(
+            "DEBUG DATE :",
+            match["domicile"],
+            "-",
+            match["exterieur"],
+            "| texte =",
+            repr(date_brute),
+            "| HTML =",
+            match.get("htmlDate", "")
+        )
+        
         if not date_brute:
             print(
                 f"Date absente : "
