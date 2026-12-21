@@ -1103,7 +1103,7 @@ function ouvrirTendance(matchId) {
     
                                 <img
                                     src="${m.logoDom}"
-                                    class="logoPetit"
+                                    class="logoVainqueur"
                                     alt="${m.domicile}"
                                     title="Domicile : ${m.domicile}">
     
