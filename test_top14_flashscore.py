@@ -510,7 +510,27 @@ def main():
                 '.event__match[data-sport="rugby-union"]',
                 timeout=30000
             )
+
+            page.wait_for_timeout(5000)
             
+            os.makedirs("debug_flashscore", exist_ok=True)
+            
+            # Capture de la page complète
+            page.screenshot(
+                path="debug_flashscore/flashscore.png",
+                full_page=True
+            )
+            
+            # Enregistrement du HTML complet
+            with open(
+                "debug_flashscore/flashscore.html",
+                "w",
+                encoding="utf-8"
+            ) as fichier:
+            
+                fichier.write(page.content())
+            
+            print("Capture et HTML Flashscore enregistrés")
             # Attendre que les scores soient chargés
             try:
             
