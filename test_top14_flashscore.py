@@ -506,6 +506,16 @@ def main():
                 timeout=60000
             )
 
+            print("URL :", page.url)
+
+            print(
+                "Boutons de consentement :",
+                page.get_by_role(
+                    "button",
+                    name="Tout refuser"
+                ).count()
+            )
+
             page.wait_for_selector(
                 '.event__match[data-sport="rugby-union"]',
                 timeout=30000
