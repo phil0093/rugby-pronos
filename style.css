@@ -697,18 +697,69 @@ h1 {
     color: #777777;
 }
 
-.tableTendance .titreConfrontation td {
-    border-top: 6px double #00854a;
-    background: #e5f3eb;
-    color: #006b3c;
-    font-weight: bold;
-    font-size: 18px;
-    text-align: left;
-    padding: 10px;
+/* Bloc de confrontation directe */
+
+.blocConfrontation {
+    margin-bottom: 25px;
+    padding-bottom: 20px;
+
+    border-bottom: 6px double #00854a;
 }
 
-.tableTendance .ligneConfrontation td {
-    background: #f0f8f3;
-    padding-top: 12px;
-    padding-bottom: 12px;
+/* Titre */
+
+.titreConfrontationDirecte {
+    margin: 10px 0 15px;
+
+    font-size: 22px;
+    font-weight: bold;
+
+    color: #006b3c;
+}
+
+/* Tableau */
+
+.tableConfrontation {
+    width: 100%;
+}
+
+/* Ligne des équipes */
+
+.equipesConfrontation {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* Logo de l'équipe gagnante */
+
+.logoVainqueur {
+    width: 32px;
+    height: 32px;
+
+    object-fit: contain;
+    vertical-align: middle;
+}
+
+/* Adaptation téléphone */
+
+@media (max-width: 768px) {
+
+    .titreConfrontationDirecte {
+        font-size: 20px;
+    }
+
+    .equipesConfrontation {
+        gap: 5px;
+        font-size: 16px;
+    }
+
+    .logoVainqueur {
+        width: 28px;
+        height: 28px;
+    }
+
 }
