@@ -235,14 +235,20 @@ def extraire_matchs(page, dates_autorisees):
             continue
 
         # Format Flashscore : 20.12.
-        date_brute = match.get(
-            "date",
-            ""
-        )
+        date_brute = (
+            match.get("date") or ""
+        ).strip()
 
+        if not date_brute:
+            print(
+                f"Date absente : "
+                f"{match['domicile']} - {match['exterieur']}"
+            )
+            continue
+    
         recherche_date = re.fullmatch(
             r"(\d{1,2})\.(\d{1,2})\.?",
-            date_brute.strip()
+            date_brute
         )
 
         if not recherche_date:
