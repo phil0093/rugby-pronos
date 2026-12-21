@@ -1072,7 +1072,7 @@ function ouvrirTendance(matchId) {
             <div class="blocConfrontation">
     
                 <h3 class="titreConfrontationDirecte">
-                    ⚔️ Dernière confrontation directe
+                    ⚔️ Confrontation directe
                 </h3>
     
                 <table class="tableTendance tableConfrontation">
@@ -1139,9 +1139,7 @@ function ouvrirTendance(matchId) {
     
                             <td>
     
-                                <strong>
-                                    ${scoreDom} - ${scoreExt}
-                                </strong>
+                                ${scoreDom} - ${scoreExt}
     
                             </td>
     
