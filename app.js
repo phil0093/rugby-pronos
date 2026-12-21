@@ -1029,98 +1029,6 @@ function ouvrirTendance(matchId) {
 
             `;
         });
-
-        if (derniereConfrontation) {
-
-            const m = derniereConfrontation;
-        
-            const domicile =
-                m.domicile === equipe;
-        
-            const lieu =
-                domicile ? "🏠" : "✈️";
-        
-            const adversaire =
-                domicile
-                    ? m.exterieur
-                    : m.domicile;
-        
-            const logoAdversaire =
-                domicile
-                    ? m.logoExt
-                    : m.logoDom;
-        
-            const scoreEquipe =
-                domicile
-                    ? m.scoreDom
-                    : m.scoreExt;
-        
-            const scoreAdverse =
-                domicile
-                    ? m.scoreExt
-                    : m.scoreDom;
-        
-            const resultat =
-                scoreEquipe > scoreAdverse
-                    ? "V"
-                    : scoreEquipe < scoreAdverse
-                    ? "D"
-                    : "N";
-        
-            const classe =
-                resultat === "V"
-                    ? "resultatV"
-                    : resultat === "D"
-                    ? "resultatD"
-                    : "resultatN";
-        
-            html += `
-        
-                <tr class="titreConfrontation">
-                    <td colspan="5">
-                        ⚔️ Dernière confrontation directe
-                    </td>
-                </tr>
-        
-                <tr class="ligneConfrontation">
-        
-                    <td>
-                        ${formaterDate(
-                            construireDateISO(m)
-                        )}
-                    </td>
-        
-                    <td>${lieu}</td>
-        
-                    <td>
-        
-                        <img
-                            src="${logoAdversaire}"
-                            class="logoPetit"
-                            alt="">
-        
-                        ${adversaire}
-        
-                    </td>
-        
-                    <td>
-        
-                        ${
-                            domicile
-                                ? `<strong>${scoreEquipe}</strong> - ${scoreAdverse}`
-                                : `${scoreAdverse} - <strong>${scoreEquipe}</strong>`
-                        }
-        
-                    </td>
-        
-                    <td class="${classe}">
-                        ${resultat}
-                    </td>
-        
-                </tr>
-        
-            `;
-        }
         
         html += `
 
@@ -1134,6 +1042,143 @@ function ouvrirTendance(matchId) {
     }
 
     let html = "";
+
+    if (derniereConfrontation) {
+    
+        const m = derniereConfrontation;
+    
+        const scoreDom = m.scoreDom;
+        const scoreExt = m.scoreExt;
+    
+        let logoVainqueur = "";
+        let resultat = "";
+    
+        if (scoreDom > scoreExt) {
+    
+            logoVainqueur = m.logoDom;
+    
+        } else if (scoreExt > scoreDom) {
+    
+            logoVainqueur = m.logoExt;
+    
+        } else {
+    
+            resultat = "N";
+    
+        }
+    
+        html += `
+    
+            <div class="blocConfrontation">
+    
+                <h3 class="titreConfrontationDirecte">
+                    ⚔️ Dernière confrontation directe
+                </h3>
+    
+                <table class="tableTendance tableConfrontation">
+    
+                    <thead>
+    
+                        <tr>
+                            <th>Date</th>
+                            <th>Lieu</th>
+                            <th>Match</th>
+                            <th>Score</th>
+                            <th>Résultat</th>
+                        </tr>
+    
+                    </thead>
+    
+                    <tbody>
+    
+                        <tr>
+    
+                            <td>
+                                ${formaterDate(
+                                    construireDateISO(m)
+                                )}
+                            </td>
+    
+                            <td>
+    
+                                <img
+                                    src="${m.logoDom}"
+                                    class="logoPetit"
+                                    alt="${m.domicile}"
+                                    title="Domicile : ${m.domicile}">
+    
+                            </td>
+    
+                            <td>
+    
+                                <div class="equipesConfrontation">
+    
+                                    <img
+                                        src="${m.logoDom}"
+                                        class="logoPetit"
+                                        alt="">
+    
+                                    <span>
+                                        ${m.domicile}
+                                    </span>
+    
+                                    <strong>vs</strong>
+    
+                                    <img
+                                        src="${m.logoExt}"
+                                        class="logoPetit"
+                                        alt="">
+    
+                                    <span>
+                                        ${m.exterieur}
+                                    </span>
+    
+                                </div>
+    
+                            </td>
+    
+                            <td>
+    
+                                <strong>
+                                    ${scoreDom} - ${scoreExt}
+                                </strong>
+    
+                            </td>
+    
+                            <td>
+    
+                                ${
+                                    logoVainqueur
+                                        ? `
+                                            <img
+                                                src="${logoVainqueur}"
+                                                class="logoVainqueur"
+                                                alt="Vainqueur"
+                                                title="${
+                                                    scoreDom > scoreExt
+                                                        ? m.domicile
+                                                        : m.exterieur
+                                                }">
+                                          `
+                                        : `
+                                            <span class="resultatN">
+                                                ${resultat}
+                                            </span>
+                                          `
+                                }
+    
+                            </td>
+    
+                        </tr>
+    
+                    </tbody>
+    
+                </table>
+    
+            </div>
+    
+        `;
+    }
 
     html += genererTableau(
         matchsDomicile,
