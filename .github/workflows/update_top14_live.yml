@@ -29,6 +29,6 @@ jobs:
       - name: Install Playwright browsers
         run: playwright install --with-deps
 
-      - run: python update_top14_live.py
+      - run: python test_top14_flashscore.py
         env:
           FIREBASE_CREDENTIALS: ${{ secrets.FIREBASE_CREDENTIALS }}
