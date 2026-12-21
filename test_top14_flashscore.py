@@ -1,14 +1,14 @@
 import firebase_admin
 from firebase_admin import credentials, firestore
+from google.cloud.firestore_v1.base_query import FieldFilter
 
 import json
 import os
 import re
-import time
 import unicodedata
 
-from datetime import datetime, date, timedelta
-from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeout
+from datetime import date
+from playwright.sync_api import sync_playwright
 
 
 # ==================================================
@@ -19,28 +19,19 @@ BASE_URL = "https://www.flashscore.fr/rugby/france/top-14/"
 
 COMPETITION = "top14"
 SAISON = "2026-2027"
+ANNEE_DEBUT_SAISON = 2026
 
 COLLECTION_TEST = "test"
 
+# Dates (Firestore) des matchs à tester.
 DATES_TEST = [
     "2026-12-19",
     "2026-12-20"
 ]
 
-MOIS = {
-    "janvier": 1,
-    "février": 2,
-    "mars": 3,
-    "avril": 4,
-    "mai": 5,
-    "juin": 6,
-    "juillet": 7,
-    "août": 8,
-    "septembre": 9,
-    "octobre": 10,
-    "novembre": 11,
-    "décembre": 12
-}
+# Affiche le HTML de la première ligne sans date trouvée,
+# pour comprendre ce que le script reçoit réellement.
+DIAGNOSTIC = True
 
 
 # ==================================================
@@ -125,29 +116,43 @@ def equipe_canonique(nom):
 
 
 # ==================================================
-# CONVERSION DATE FLASHSCORE
+# LECTURE D'UNE DATE FLASHSCORE
 # ==================================================
 
-def convertir_date_flashscore(texte):
+def lire_date_flashscore(texte):
+    """
+    Formats rencontrés sur Flashscore :
+      '19.12.'   |   '27.12. 14:00'   |   '02.01.2027'
+    Retourne 'YYYY-MM-DD', ou None si absente / illisible.
+    """
 
-    texte = normaliser(texte)
-
-    resultat = re.search(
-        r"(\d{1,2})\s+([a-z]+)\s+(\d{4})",
-        texte
+    resultat = re.match(
+        r"\s*(\d{1,2})\.(\d{1,2})\.(\d{4})?",
+        texte or ""
     )
 
     if not resultat:
         return None
 
     jour = int(resultat.group(1))
-    mois = MOIS.get(resultat.group(2))
-    annee = int(resultat.group(3))
+    mois = int(resultat.group(2))
 
-    if not mois:
-        return None
+    if resultat.group(3):
+
+        annee = int(resultat.group(3))
+
+    else:
+
+        # Saison 2026-2027 : juillet à décembre = 2026,
+        # janvier à juin = 2027.
+        annee = (
+            ANNEE_DEBUT_SAISON
+            if mois >= 7
+            else ANNEE_DEBUT_SAISON + 1
+        )
 
     try:
+
         return date(
             annee,
             mois,
@@ -156,12 +161,13 @@ def convertir_date_flashscore(texte):
 
     except ValueError:
         return None
-        
+
+
 # ==================================================
-# EXTRACTION DES MATCHS
+# EXTRACTION DES MATCHS FLASHSCORE
 # ==================================================
 
-def extraire_matchs(page, dates_autorisees):
+def extraire_matchs(page):
 
     matchs = page.evaluate(
         """() => {
@@ -191,13 +197,9 @@ def extraire_matchs(page, dates_autorisees):
                 const elementDate = m.querySelector(
                     '[data-testid="wcl-stageTime"]'
                 );
-                
+
                 const date = elementDate
                     ? elementDate.textContent.trim()
-                    : "";
-                
-                const htmlDate = elementDate
-                    ? elementDate.outerHTML
                     : "";
 
                 const live = m.classList.contains(
@@ -215,9 +217,9 @@ def extraire_matchs(page, dates_autorisees):
                     scoreDom,
                     scoreExt,
                     date,
-                    htmlDate,
                     live,
-                    scheduled
+                    scheduled,
+                    htmlLigne: m.outerHTML.slice(0, 2500)
                 };
 
             }).filter(m =>
@@ -229,6 +231,7 @@ def extraire_matchs(page, dates_autorisees):
     )
 
     resultats = []
+    diagnostic_affiche = False
 
     for match in matchs:
 
@@ -241,57 +244,36 @@ def extraire_matchs(page, dates_autorisees):
         )
 
         if not domicile or not exterieur:
-            continue
 
-        # Format Flashscore : 20.12.
-        date_brute = (
-            match.get("date") or ""
-        ).strip()
-
-        print(
-            "DEBUG DATE :",
-            match["domicile"],
-            "-",
-            match["exterieur"],
-            "| texte =",
-            repr(date_brute),
-            "| HTML =",
-            match.get("htmlDate", "")
-        )
-        
-        if not date_brute:
             print(
-                f"Date absente : "
-                f"{match['domicile']} - {match['exterieur']}"
+                "Équipe inconnue, ligne ignorée :",
+                match["domicile"],
+                "-",
+                match["exterieur"]
             )
+
             continue
-    
-        recherche_date = re.fullmatch(
-            r"(\d{1,2})\.(\d{1,2})\.?",
-            date_brute
+
+        # La date Flashscore est facultative : elle sert
+        # uniquement de contrôle quand elle est présente.
+        date_flashscore = lire_date_flashscore(
+            match.get("date")
         )
 
-        if not recherche_date:
-            continue
+        if (
+            DIAGNOSTIC
+            and not date_flashscore
+            and not diagnostic_affiche
+        ):
 
-        jour = int(recherche_date.group(1))
-        mois = int(recherche_date.group(2))
+            print(
+                "\nDIAGNOSTIC : ligne sans date lisible "
+                f"({match['domicile']} - {match['exterieur']})"
+            )
+            print(match.get("htmlLigne"))
+            print()
 
-        try:
-
-            date_match = date(
-                2026,
-                mois,
-                jour
-            ).isoformat()
-
-        except ValueError:
-            continue
-
-        # On ne conserve que les dates du test.
-
-        if date_match not in dates_autorisees:
-            continue
+            diagnostic_affiche = True
 
         try:
 
@@ -329,7 +311,7 @@ def extraire_matchs(page, dates_autorisees):
 
         resultats.append({
             "idFlashscore": match["idFlashscore"],
-            "date": date_match,
+            "dateFlashscore": date_flashscore,
             "competition": COMPETITION,
             "saison": SAISON,
             "domicile": domicile,
@@ -372,9 +354,11 @@ def recuperer_matchs_firestore(db):
     documents = (
         db.collection("matchs")
         .where(
-            "competition",
-            "==",
-            COMPETITION
+            filter=FieldFilter(
+                "competition",
+                "==",
+                COMPETITION
+            )
         )
         .stream()
     )
@@ -404,52 +388,77 @@ def recuperer_matchs_firestore(db):
 # ==================================================
 
 def associer_matchs(matchs_flashscore, matchs_firestore):
+    """
+    On associe par (domicile, extérieur) : dans un championnat
+    aller-retour, ce couple n'existe qu'une fois par saison.
+    La date vient de Firestore ; celle de Flashscore, si elle
+    est présente, sert de contrôle.
+    Un couple trouvé 0 ou plusieurs fois est ignoré.
+    """
 
-    resultats = []
+    par_equipes = {}
 
     for match_fs in matchs_flashscore:
 
-        correspondances = []
+        cle = (
+            match_fs["domicile"],
+            match_fs["exterieur"]
+        )
 
-        for match_db in matchs_firestore:
+        par_equipes.setdefault(
+            cle,
+            []
+        ).append(match_fs)
 
-            if (
-                match_fs["date"] == match_db.get("date")
-                and
-                match_fs["domicile"] == match_db.get("domicile")
-                and
-                match_fs["exterieur"] == match_db.get("exterieur")
-            ):
+    resultats = []
 
-                correspondances.append(
-                    match_db
-                )
+    for match_db in matchs_firestore:
 
-        # Une seule correspondance autorisée.
+        cle = (
+            match_db.get("domicile"),
+            match_db.get("exterieur")
+        )
 
-        if len(correspondances) != 1:
+        candidats = par_equipes.get(cle, [])
+
+        if len(candidats) != 1:
 
             print(
-                "Correspondance ignorée :",
-                match_fs["date"],
-                match_fs["domicile"],
+                f"Correspondance ignorée "
+                f"({len(candidats)} ligne(s) Flashscore) :",
+                match_db.get("date"),
+                cle[0],
                 "-",
-                match_fs["exterieur"]
+                cle[1]
             )
 
             continue
 
-        match_db = correspondances[0]
+        match_fs = candidats[0]
 
-        resultat = {
+        date_fs = match_fs.get("dateFlashscore")
+
+        if date_fs and date_fs != match_db.get("date"):
+
+            print(
+                "Date différente, ignoré :",
+                cle[0],
+                "-",
+                cle[1],
+                "| Firestore =",
+                match_db.get("date"),
+                "| Flashscore =",
+                date_fs
+            )
+
+            continue
+
+        resultats.append({
             **match_fs,
+            "date": match_db.get("date"),
             "idMatchFirestore": match_db["id"],
             "journee": match_db.get("journee")
-        }
-
-        resultats.append(
-            resultat
-        )
+        })
 
     return resultats
 
@@ -479,41 +488,43 @@ def main():
     tous_matchs = []
 
     with sync_playwright() as p:
-    
+
         browser = p.chromium.launch(
             headless=True
         )
-    
+
         try:
-    
+
             page = browser.new_page(
                 locale="fr-FR",
                 timezone_id="Europe/Paris"
             )
-    
+
             page.goto(
                 BASE_URL,
                 wait_until="domcontentloaded",
                 timeout=60000
             )
-    
+
             page.wait_for_selector(
                 '.event__match[data-sport="rugby-union"]',
                 timeout=30000
             )
-    
+
+            # Laisse le temps à la liste de finir de s'afficher.
+            page.wait_for_timeout(3000)
+
             tous_matchs = extraire_matchs(
-                page,
-                DATES_TEST
+                page
             )
-    
+
             print(
-                f"{len(tous_matchs)} matchs TOP 14 "
-                "récupérés pour les dates du test"
+                f"{len(tous_matchs)} lignes TOP 14 "
+                "lues sur Flashscore"
             )
-    
+
         finally:
-    
+
             browser.close()
 
     resultats = associer_matchs(
@@ -522,7 +533,7 @@ def main():
     )
 
     print("\n================================")
-    print("RESULTATS VALIDES")
+    print("RESULTATS ASSOCIES")
     print("================================")
 
     for match in resultats:
