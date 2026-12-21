@@ -696,3 +696,19 @@ h1 {
     font-size: 18px;
     color: #777777;
 }
+
+.tableTendance .titreConfrontation td {
+    border-top: 6px double #00854a;
+    background: #e5f3eb;
+    color: #006b3c;
+    font-weight: bold;
+    font-size: 18px;
+    text-align: left;
+    padding: 10px;
+}
+
+.tableTendance .ligneConfrontation td {
+    background: #f0f8f3;
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
